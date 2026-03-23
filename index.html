@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Lanka Fuel Live 🔴</title>
+    <link rel="icon" type="image/svg+xml" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/icons/fuel-pump.svg">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap"
+        rel="stylesheet">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f0f4fa;
+            color: #152238;
+            padding: 20px 16px 40px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            background: linear-gradient(145deg, #1e3c5c 0%, #14344e 100%);
+            border-radius: 32px;
+            padding: 28px 30px;
+            margin-bottom: 30px;
+            color: white;
+            box-shadow: 0 20px 30px -10px rgba(0, 30, 50, 0.3);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .hero h1 {
+            font-weight: 600;
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hero h1 i {
+            background: #ffb347;
+            padding: 12px;
+            border-radius: 50%;
+            color: #1e3c5c;
+        }
+
+        .badge {
+            background: #2b5f8a;
+            padding: 8px 20px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #5f9cc0;
+        }
+
+        .reset-badge {
+            background: #e67e22;
+            padding: 8px 20px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            border: 1px solid #f39c12;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 24px;
+            box-shadow: 0 20px 40px -10px rgba(0, 30, 50, 0.15);
+        }
+
+        .card-title {
+            font-weight: 600;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #17334d;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #2c5779;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 16px 18px;
+            border: 2px solid #e0eaf3;
+            border-radius: 28px;
+            font-size: 1rem;
+            background: white;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #2a7faa;
+            box-shadow: 0 0 0 4px #a3cfec;
+        }
+
+        .brand-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .fuel-type-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 20px;
+            background: #ecf3fa;
+            padding: 16px 20px;
+            border-radius: 40px;
+            margin: 8px 0 10px;
+            border: 1px solid #c9ddec;
+        }
+
+        .fuel-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .fuel-option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #1f6194;
+        }
+
+        .no-fuel-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #e74c3c;
+            border-top: 1px dashed #c9ddec;
+            padding-top: 10px;
+            margin-top: 5px;
+        }
+
+        .no-fuel-option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #e74c3c;
+        }
+
+        .btn {
+            background: #1e3c5c;
+            border: none;
+            color: white;
+            padding: 18px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .btn:hover {
+            background: #254f75;
+            transform: scale(1.02);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: white;
+            padding: 15px 18px;
+            border-radius: 60px;
+            margin-bottom: 24px;
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #eef4fb;
+            padding: 8px 18px;
+            border-radius: 40px;
+            flex: 1 1 auto;
+            min-width: 140px;
+        }
+
+        .filter-item i {
+            color: #38658f;
+        }
+
+        .filter-item select {
+            border: none;
+            background: transparent;
+            padding: 8px 0;
+            font-weight: 500;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .search-box {
+            flex: 2;
+            display: flex;
+            align-items: center;
+            background: #eef4fb;
+            border-radius: 40px;
+            padding: 0 18px;
+            min-width: 250px;
+        }
+
+        .search-box i {
+            color: #7b98b5;
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            padding: 12px 10px;
+            width: 100%;
+        }
+
+        .search-hint {
+            font-size: 0.7rem;
+            color: #5a7a9a;
+            margin-top: 5px;
+            margin-bottom: 10px;
+            padding-left: 10px;
+        }
+
+        .station-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 470px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .station-item {
+            background: white;
+            border-radius: 26px;
+            padding: 18px 22px;
+            display: flex;
+            flex-wrap: wrap;
+            border: 1px solid #214f78;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.15s;
+            position: relative;
+        }
+
+        .station-item:hover {
+            border: 1px solid #b2d3f0;
+            box-shadow: 0 8px 18px #c5d9ee;
+        }
+
+        .station-info {
+            flex: 2 1 200px;
+        }
+
+        .station-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .station-name {
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .brand-tag {
+            background: #ddeeff;
+            padding: 4px 12px;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            color: #1e3c5c;
+        }
+
+        .no-fuel-tag {
+            background: #e74c3c;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            animation: pulse 2s infinite;
+        }
+
+        .fuel-badge {
+            display: flex;
+            gap: 6px;
+            margin: 8px 0;
+            flex-wrap: wrap;
+        }
+
+        .fuel-badge span {
+            background: #f8fbfe;
+            border: 1px solid #c9ddec;
+            padding: 4px 14px;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #1e3c5c;
+        }
+
+        .no-fuel-message {
+            background: #fee;
+            border: 1px solid #e74c3c;
+            color: #e74c3c;
+            padding: 4px 14px;
+            border-radius: 60px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .meta-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .location-info {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #f0f7ff;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            color: #1e3c5c;
+        }
+
+        .location-info i {
+            color: #e67e22;
+        }
+
+        .district-badge {
+            background: #1e3c5c;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .district-badge.not-detected {
+            background: #95a5a6;
+            color: white;
+            font-style: italic;
+        }
+
+        .district-badge.unknown {
+            background: #7f8c8d;
+            color: white;
+            font-style: italic;
+        }
+
+        .time-info {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #f0f0f0;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            color: #666;
+        }
+
+        .time-info i {
+            color: #38658f;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: #f0f0f0;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            color: #666;
+        }
+
+        .user-info i {
+            color: #27ae60;
+        }
+
+        .queue-progress {
+            flex: 1 1 180px;
+            margin: 10px 0 5px;
+        }
+
+        .progress-bar {
+            background: #e3ebf3;
+            height: 14px;
+            border-radius: 60px;
+            width: 100%;
+            overflow: hidden;
+            margin: 8px 0 4px;
+        }
+
+        .progress-fill {
+            height: 14px;
+            background: linear-gradient(90deg, #f4b740, #e67e22);
+            width: 0%;
+            border-radius: 60px;
+        }
+
+        .progress-fill.no-fuel {
+            background: linear-gradient(90deg, #95a5a6, #7f8c8d);
+        }
+
+        .queue-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #476b89;
+        }
+
+        .queue-value {
+            font-weight: 700;
+            color: #e67e22;
+        }
+
+        .queue-value.no-fuel {
+            color: #e74c3c;
+        }
+
+        /* Traffic level indicators */
+        .traffic-indicator {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .traffic-low {
+            background: #27ae60;
+            color: white;
+        }
+
+        .traffic-medium {
+            background: #f39c12;
+            color: white;
+        }
+
+        .traffic-high {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .traffic-none {
+            background: #7f8c8d;
+            color: white;
+        }
+
+        .traffic-legend {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 30px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75rem;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .legend-color.low { background: #27ae60; }
+        .legend-color.medium { background: #f39c12; }
+        .legend-color.high { background: #e74c3c; }
+        .legend-color.none { background: #7f8c8d; }
+
+        .action-btn {
+            background: #1e3c5c;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #2a4f7a;
+            transform: scale(1.02);
+        }
+
+        .action-btn i {
+            font-size: 1rem;
+        }
+
+        .location-field {
+            background: #eef4fb;
+            border-radius: 50px;
+            padding: 12px 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .location-field i {
+            color: #c44536;
+        }
+
+        .location-field span {
+            font-weight: 500;
+        }
+
+        .location-field button {
+            margin-left: auto;
+            background: none;
+            border: none;
+            color: #1f6194;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .nearby-section {
+            background: #dae6f2;
+            border-radius: 28px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        .nearby-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1e3c5c;
+        }
+
+        .nearby-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 14px;
+        }
+
+        .nearby-card {
+            background: white;
+            border-radius: 20px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .nearby-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .nearby-card i {
+            font-size: 1.8rem;
+            color: #1e6292;
+        }
+
+        .nearby-info {
+            flex: 1;
+        }
+
+        .nearby-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .nearby-meta {
+            font-size: 0.7rem;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #27ae60;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+
+        .stats-bar {
+            background: white;
+            padding: 12px 20px;
+            border-radius: 60px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 500;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #7b98b5;
+            font-size: 0.8rem;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 800px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .meta-info {
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="hero">
+            <h1>
+                <i class="fas fa-gas-pump"></i>
+                Lanka<span style="font-weight:300;">Fuel</span>
+                <span style="font-size:0.8rem; background: #ffb34780; padding:4px 16px; border-radius:60px;">QUEUE
+                    WATCH</span>
+            </h1>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                <div class="badge">
+                    <i class="fas fa-globe"></i> Live · Any device
+                </div>
+                <div class="reset-badge" id="resetTimer">
+                    <i class="fas fa-clock"></i> <span id="timeUntilReset">Resets at midnight</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-bar" id="statsBar">
+            <span><i class="fas fa-database"></i> <span id="stationCount">0</span> stations live today</span>
+            <span><i class="fas fa-history"></i> <span id="todayDate"></span></span>
+            <span class="live-indicator"><i class="fas fa-circle"></i> LIVE · today's updates</span>
+        </div>
+
+        <div class="dashboard">
+            <!-- LEFT CARD: share update -->
+            <div class="card">
+                <div class="card-title"><i class="fas fa-pen-alt"></i> Share Fuel Queue Update</div>
+                
+                <div class="input-group">
+                    <label><i class="far fa-user"></i> Your Name</label>
+                    <input type="text" id="userName" placeholder="e.g. Kamal Perera" value="">
+                </div>
+                
+                <div class="brand-row">
+                    <div class="input-group">
+                        <label>Fuel Shed</label>
+                        <select id="fuelBrand">
+                            <option value="IOC">IOC</option>
+                            <option value="Sinopec">Sinopec</option>
+                            <option value="Ceypetco">Ceypetco</option>
+                            <option value="Laugh">Laugh</option>
+                            <option value="Shell">Shell</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Station Name</label>
+                        <input type="text" id="stationNameInput" placeholder="e.g. Kohuwala" value="">
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-oil-can"></i> Fuel Types Available</label>
+                    <div class="fuel-type-grid">
+                        <label class="fuel-option"><input type="checkbox" class="fuelCheck" value="92"> 92 Octane</label>
+                        <label class="fuel-option"><input type="checkbox" class="fuelCheck" value="95"> 95 Octane</label>
+                        <label class="fuel-option"><input type="checkbox" class="fuelCheck" value="Auto Diesel"> Auto Diesel</label>
+                        <label class="fuel-option"><input type="checkbox" class="fuelCheck" value="Super Diesel"> Super Diesel</label>
+                        
+                        <!-- No Fuel Available Option -->
+                        <label class="no-fuel-option">
+                            <input type="checkbox" id="noFuelCheck" class="fuelCheck" value="NO_FUEL"> 
+                            <i class="fas fa-exclamation-triangle"></i> No Fuel Available
+                        </label>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fas fa-hourglass-half"></i> Queue Length</label>
+                    <input type="range" id="queueRange" min="0" max="100" value="30">
+                    <div style="display: flex; justify-content: space-between; padding: 0 8px;">
+                        <span><i class="fas fa-car"></i> Less</span>
+                        <span><span class="queue-value" id="queueValueLabel">30%</span></span>
+                        <span>Long <i class="fas fa-truck"></i></span>
+                    </div>
+                </div>
+
+                <!-- Traffic Level Legend -->
+                <div class="traffic-legend">
+                    <div class="legend-item">
+                        <div class="legend-color low"></div>
+                        <span>0-30% Low</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color medium"></div>
+                        <span>30-60% Medium</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color high"></div>
+                        <span>60%+ High</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color none"></div>
+                        <span>No Fuel</span>
+                    </div>
+                </div>
+
+                <!-- Location display -->
+                <div class="location-field">
+                    <i class="fas fa-location-dot"></i>
+                    <span id="currentLocationText">Fetching your location...</span>
+                    <button id="refreshLocation" title="Refresh location"><i class="fas fa-sync-alt"></i></button>
+                </div>
+
+                <button class="btn" id="publishUpdateBtn">
+                    <i class="fas fa-cloud-upload-alt"></i> Publish Update
+                </button>
+                <p style="font-size:0.7rem; margin-top:15px; text-align:center; color:#5a7a9a;">
+                    <i class="fas fa-info-circle"></i> Your update appears for everyone instantly · Resets daily at midnight
+                </p>
+            </div>
+
+            <!-- RIGHT CARD: filter & stations -->
+            <div class="card">
+                <div class="card-title"><i class="fas fa-list-check"></i> Queue Filter · Search</div>
+                
+                <div class="filter-bar">
+                    <div class="filter-item">
+                        <i class="fas fa-filter"></i>
+                        <select id="queueFilterSelect">
+                            <option value="all">All Queues</option>
+                            <option value="less">Low Traffic (0–30%)</option>
+                            <option value="medium">Medium Traffic (31–60%)</option>
+                            <option value="long">High Traffic (61–100%)</option>
+                            <option value="no_fuel">No Fuel Available</option>
+                        </select>
+                    </div>
+                    <div class="search-box">
+                        <i class="fas fa-magnifying-glass"></i>
+                        <input type="text" id="searchLocation" placeholder="Search by city, station, district...">
+                    </div>
+                </div>
+                
+                <div class="search-hint">
+                    <i class="fas fa-info-circle"></i> Try "Mathara", "Matara", "Gampaha", "Anuradhapura" - we understand variations!
+                </div>
+
+                <div class="station-list" id="stationListContainer">
+                    <div style="text-align:center; padding:30px; color:#5a7a9a;">
+                        <i class="fas fa-spinner fa-spin"></i> Loading live stations...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- nearby stations -->
+        <div class="nearby-section">
+            <div class="nearby-title">
+                <i class="fas fa-location-dot" style="color:#d14233;"></i>
+                Nearby Stations · from your location
+            </div>
+            <div class="nearby-grid" id="nearbyGrid">
+                <div style="text-align:center; padding:20px; color:#5a7a9a;">
+                    <i class="fas fa-spinner fa-spin"></i> Loading...
+                </div>
+            </div>
+        </div>
+        
+        <hr style="margin: 20px 0; border: 1px solid #c9ddec;">
+        
+        <div class="footer-note">
+            🇱🇰 © 2026 <span id="yagikaLink" style="cursor:pointer; color:#007bff;">Asantha Yagika</span>. 
+            All Rights Reserved. · Data resets daily at midnight
+        </div>
+    </div>
+
+    <script>
+        // Clickable footer link
+        const span = document.getElementById("yagikaLink");
+        span.style.cursor = "pointer";
+        span.style.color = "#007bff";
+        span.addEventListener("click", () => {
+            window.open("https://asanthayagika.netlify.app/", "_blank");
+        });
+    </script>
+    
+    <script>
+        // Your Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDNPlrHqaUaCKp_NGsoIS2h251jT9DQYiU",
+            authDomain: "fuel-lanka-queue.firebaseapp.com",
+            projectId: "fuel-lanka-queue",
+            databaseURL: "https://fuel-lanka-queue-default-rtdb.asia-southeast1.firebasedatabase.app/",
+            storageBucket: "fuel-lanka-queue.firebasestorage.app",
+            messagingSenderId: "718259789133",
+            appId: "1:718259789133:web:3a6f7e5d53ad0c48272b04"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const stationsRef = database.ref('stations');
+        const metadataRef = database.ref('metadata');
+
+        // Global variables
+        let userLat = 6.887;
+        let userLng = 79.861;
+        let locationKnown = false;
+        let userCity = "Unknown";
+        let userDistrict = "Unknown";
+        
+        // Store last search term to prevent redundant searches
+        let lastSearchTerm = "";
+
+        // ========== FUZZY SEARCH NORMALIZATION FUNCTION ==========
+        function normalizeText(text) {
+            if (!text) return '';
+            
+            // Step 1: Convert to lowercase
+            let normalized = text.toLowerCase();
+            
+            // Step 2: Remove special characters and extra spaces
+            normalized = normalized.replace(/[^\w\s]/g, ' '); // Replace special chars with space
+            normalized = normalized.replace(/\s+/g, ' '); // Replace multiple spaces with single space
+            normalized = normalized.trim();
+            
+            return normalized;
+        }
+
+        // ========== COMMON MISSPELLINGS MAPPING ==========
+        const spellingVariations = {
+            // Matara variations
+            'mathara': 'matara',
+            'matara': 'matara',
+            'matra': 'matara',
+            'mattara': 'matara',
+            
+            // Gampaha variations
+            'gampaha': 'gampaha',
+            'gampaha': 'gampaha',
+            'gampaha': 'gampaha',
+            
+            // Anuradhapura variations
+            'anuradhapura': 'anuradhapura',
+            'anuradapura': 'anuradhapura',
+            'anuradhapura': 'anuradhapura',
+            'anuraadhapura': 'anuradhapura',
+            
+            // Colombo variations
+            'colombo': 'colombo',
+            'kolombo': 'colombo',
+            'colombo': 'colombo',
+            
+            // Kandy variations
+            'kandy': 'kandy',
+            'kandi': 'kandy',
+            'kandy': 'kandy',
+            
+            // Galle variations
+            'galle': 'galle',
+            'gale': 'galle',
+            'galle': 'galle',
+            
+            // Jaffna variations
+            'jaffna': 'jaffna',
+            'jafna': 'jaffna',
+            'yapanaya': 'jaffna',
+            
+            // Kurunegala variations
+            'kurunegala': 'kurunegala',
+            'kurunagala': 'kurunegala',
+            
+            // Ratnapura variations
+            'ratnapura': 'ratnapura',
+            'rathnapura': 'ratnapura'
+        };
+
+        // ========== ENHANCED FUZZY SEARCH FUNCTION ==========
+        function fuzzyMatch(searchTerm, textToSearch) {
+            if (!searchTerm || !textToSearch) return false;
+            
+            // Normalize both strings
+            const normalizedSearch = normalizeText(searchTerm);
+            const normalizedText = normalizeText(textToSearch);
+            
+            // Check for direct inclusion
+            if (normalizedText.includes(normalizedSearch)) return true;
+            
+            // Check against spelling variations
+            const correctedSearch = spellingVariations[normalizedSearch] || normalizedSearch;
+            if (normalizedText.includes(correctedSearch)) return true;
+            
+            // Check if the search term is a close match (Levenshtein distance for short terms)
+            if (normalizedSearch.length <= 5) {
+                // Simple character matching for short terms
+                let matchCount = 0;
+                for (let char of normalizedSearch) {
+                    if (normalizedText.includes(char)) matchCount++;
+                }
+                // If more than 80% characters match, consider it a match
+                if (matchCount / normalizedSearch.length > 0.8) return true;
+            }
+            
+            return false;
+        }
+
+        // ========== NO FUEL CHECKBOX HANDLER ==========
+        const noFuelCheck = document.getElementById('noFuelCheck');
+        const queueRange = document.getElementById('queueRange');
+        const queueValueLabel = document.getElementById('queueValueLabel');
+        const fuelChecks = document.querySelectorAll('.fuelCheck:not(#noFuelCheck)');
+
+        // When No Fuel is checked, disable other fuel options and queue slider
+        noFuelCheck.addEventListener('change', function() {
+            if (this.checked) {
+                // Uncheck all other fuel options
+                fuelChecks.forEach(cb => {
+                    cb.checked = false;
+                    cb.disabled = true;
+                });
+                // Disable and reset queue slider
+                queueRange.disabled = true;
+                queueRange.value = 0;
+                queueValueLabel.innerText = '0%';
+                queueValueLabel.style.color = '#e74c3c';
+            } else {
+                // Re-enable all fuel options
+                fuelChecks.forEach(cb => {
+                    cb.disabled = false;
+                });
+                // Re-enable queue slider
+                queueRange.disabled = false;
+                queueRange.value = 30;
+                queueValueLabel.innerText = '30%';
+                queueValueLabel.style.color = '#e67e22';
+            }
+        });
+
+        // ========== TRAFFIC LEVEL HELPER ==========
+        function getTrafficLevel(queue, hasFuel) {
+            if (!hasFuel) return { level: 'No Fuel', class: 'traffic-none' };
+            if (queue <= 30) return { level: 'Low Traffic', class: 'traffic-low' };
+            if (queue <= 60) return { level: 'Medium Traffic', class: 'traffic-medium' };
+            return { level: 'High Traffic', class: 'traffic-high' };
+        }
+
+        // ========== COMPLETE DISTRICT DETECTION WITH FUZZY MATCHING ==========
+        function getDistrictFromLocation(locationName) {
+            if (!locationName || locationName === "Unknown") return "Unknown";
+            
+            const locationLower = normalizeText(locationName);
+            
+            // Log for debugging
+            console.log("Detecting district for location:", locationLower);
+            
+            const districtMap = [
+                // Colombo District
+                { district: "Colombo", keywords: ['colombo', 'bambalapitiya', 'nugegoda', 'dehiwala', 'mount lavinia', 'rathmalana', 'wellawatta', 'kollupitiya', 'borella', 'dematagoda', 'maradana', 'pettah', 'slave island', 'hultsdorf', 'kochchikade', 'grandpass', 'mattakkuliya', 'modara', 'bloemendhal', 'wolvendaal', 'panchikawatte', 'narahanpita', 'kirulapona', 'thimbirigasyaya', 'narahenpita', 'cinnamon gardens', 'colpetty'] },
+                
+                // Gampaha District
+                { district: "Gampaha", keywords: ['gampaha', 'ja ela', 'kandana', 'ragama', 'wattala', 'kelaniya', 'kadawatha', 'kiribathgoda', 'seeduwa', 'ekala', 'peliyagoda', 'hendala', 'weligampitiya', 'mahara', 'yakkala', 'veyangoda', 'divulapitiya', 'mirigama', 'minuwangoda', 'badalgama'] },
+                
+                // Kalutara District
+                { district: "Kalutara", keywords: ['kalutara', 'panadura', 'horana', 'bandaragama', 'matugama', 'beruwala', 'alutgama', 'wadduwa', 'kalawila', 'moragalla', 'payagala', 'maggona', 'dodangoda', 'millaniya', 'agalawatta', 'bulathsinhala', 'madurawala'] },
+                
+                // Kandy District
+                { district: "Kandy", keywords: ['kandy', 'peradeniya', 'katugastota', 'gampola', 'kundasale', 'akurana', 'wattegama', 'navalapitiya', 'galagedara', 'pathadumbara', 'ududumbara', 'yatinuwara', 'udunuwara', 'harispattuwa', 'pujapitiya'] },
+                
+                // Galle District
+                { district: "Galle", keywords: ['galle', 'hikaduwa', 'ambalangoda', 'bentota', 'habaraduwa', 'baddegama', 'ahangama', 'koggala', 'unawatuna', 'talpe', 'boossa', 'rathgama', 'karapitiya', 'weligama', 'balapitiya'] },
+                
+                // Jaffna District
+                { district: "Jaffna", keywords: ['jaffna', 'point pedro', 'neervely', 'chavakachcheri', 'tellippalai', 'kayts', 'karainagar', 'nallur', 'kodikamam', 'velanai', 'delft', 'analaitivu', 'eluvaitivu'] },
+                
+                // Kurunegala District
+                { district: "Kurunegala", keywords: ['kurunegala', 'kuliya', 'nikaweratiya', 'mawathagama', 'hiriyala', 'ibagamuwa', 'polgahawela', 'malkaduwawa', 'wannihami', 'pannala', 'bingiriya', 'rasnayakapura', 'alawwa', 'narammala'] },
+                
+                // Ratnapura District
+                { district: "Ratnapura", keywords: ['ratnapura', 'balangoda', 'embilipitiya', 'kahawatta', 'kolonna', 'pelmadulla', 'kuruwita', 'godakawela', 'weligepola', 'ayagama', 'kiriella', 'elapatha', 'imaduwa'] },
+                
+                // Matara District
+                { district: "Matara", keywords: ['matara', 'weligama', 'dickwella', 'hakmana', 'deniyaya', 'akurassa', 'kamburupitiya', 'malimbada', 'pasgoda', 'pitabeddara', 'thihagoda', 'devinuwara', 'mirissa'] },
+                
+                // Badulla District
+                { district: "Badulla", keywords: ['badulla', 'bandarawela', 'haputale', 'welimada', 'passara', 'mahiyanganaya', 'ella', 'diyatalawa', 'lunugala', 'haldummulla', 'soranatota', 'medawela', 'meegahakiula'] },
+                
+                // Anuradhapura District
+                { district: "Anuradhapura", keywords: ['anuradhapura', 'mihintale', 'kekirawa', 'medawachchiya', 'tambuttegama', 'galenbindunuwewa', 'nochchiyagama', 'rajanganaya', 'padaviya', 'kahatagasdigiliya', 'rambewa', 'nuwaragam palatha'] },
+                
+                // Polonnaruwa District
+                { district: "Polonnaruwa", keywords: ['polonnaruwa', 'kaduruwela', 'hingurakgoda', 'medirigiriya', 'dimbulagala', 'aralaganwila', 'lankapura', 'welikanda'] },
+                
+                // Trincomalee District
+                { district: "Trincomalee", keywords: ['trincomalee', 'kinniya', 'mutur', 'kantalai', 'seruwila', 'gomarankadawala', 'muttur', 'thampalakamam', 'kuchchaveli'] },
+                
+                // Batticaloa District
+                { district: "Batticaloa", keywords: ['batticaloa', 'kallady', 'valaichchenai', 'eravur', 'kattankudy', 'chenkalady', 'paddiruppu', 'karadiyanaru', 'iranamadu', 'vavunatheevu', 'manmunai'] },
+                
+                // Ampara District
+                { district: "Ampara", keywords: ['ampara', 'kalmunai', 'samanthurai', 'addalaichenai', 'akkaraipattu', 'karaitivu', 'oluvil', 'nintavur', 'maruthamunai', 'pottuvil', 'lahugala', 'damana'] },
+                
+                // Hambantota District
+                { district: "Hambantota", keywords: ['hambantota', 'tissamaharama', 'beliatta', 'tangalle', 'ambalantota', 'weeraketiya', 'sooriyawewa', 'katuwana', 'walasmulla', 'agunakolapelessa', 'rana', 'middeniya', 'barawakumbuka'] },
+                
+                // Moneragala District
+                { district: "Moneragala", keywords: ['moneragala', 'bibile', 'medagama', 'wellawaya', 'thanamalwila', 'siyambalanduwa', 'katagasmulla', 'badalkumbura', 'madulla', 'dambagalla', 'kotagama', 'hambegamuwa'] },
+                
+                // Puttalam District
+                { district: "Puttalam", keywords: ['puttalam', 'chilaw', 'nattandiya', 'wennappuwa', 'marawila', 'dankotuwa', 'lummanna', 'maduragoda', 'anawilundawa', 'udappuwa', 'kalpitiya', 'norpalai', 'karuwalagaswewa'] },
+                
+                // Kegalle District
+                { district: "Kegalle", keywords: ['kegalle', 'mawanella', 'rambukkana', 'warakapola', 'aranayaka', 'deraniyagala', 'galigamuwa', 'yatiyanthota', 'ruwanwella', 'hemmathagama', 'bulathkohupitiya', 'dehiowita', 'karawanella'] },
+                
+                // Nuwara Eliya District
+                { district: "Nuwara Eliya", keywords: ['nuwara eliya', 'nuwaraeliya', 'hatton', 'talawakele', 'maskeliya', 'nawalapitiya', 'ginigathena', 'ambagamuwa', 'kothmale', 'lindula', 'agrapatana', 'bogawantalawa', 'dickoya', 'norwood'] },
+                
+                // Mannar District
+                { district: "Mannar", keywords: ['mannar', 'madhu', 'nanattan', 'pesalai', 'adampan', 'murungan', 'thalaimannar', 'erukkalampiddi', 'vidataltivu'] },
+                
+                // Vavuniya District
+                { district: "Vavuniya", keywords: ['vavuniya', 'nedunkeni', 'puliyankulam', 'omantai', 'cevikulam', 'kanakarayankulam', 'mahakachchakodiya', 'pampaimadu'] },
+                
+                // Mullaitivu District
+                { district: "Mullaitivu", keywords: ['mullaitivu', 'mullaittivu', 'oddusuddan', 'puthukudiyiruppu', 'karuppu', 'alampil', 'kumulamunai', 'kokkilai', 'mankulam'] },
+                
+                // Kilinochchi District
+                { district: "Kilinochchi", keywords: ['kilinochchi', 'paranthan', 'karachchi', 'pallai', 'kanakapuram', 'iramamadu', 'uruthirapuram', 'dharmapuram'] },
+                
+                // Matale District
+                { district: "Matale", keywords: ['matale', 'dambulla', 'galewela', 'wilgamuwa', 'naula', 'raththota', 'ujakanda', 'pallepola', 'yatawatta', 'ambanganga korale'] }
+            ];
+
+            // Check each district's keywords with fuzzy matching
+            for (const entry of districtMap) {
+                for (const keyword of entry.keywords) {
+                    if (fuzzyMatch(keyword, locationLower)) {
+                        console.log(`✅ Fuzzy matched "${keyword}" to district: ${entry.district}`);
+                        return entry.district;
+                    }
+                }
+            }
+            
+            console.log("❌ Could not determine district, returning Not Detected");
+            return "Not Detected";
+        }
+
+        // ========== LOCATION NAME FUNCTION ==========
+        async function getLocationName(lat, lng) {
+            try {
+                const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`, {
+                    headers: { 'User-Agent': 'LankaFuelApp/1.0' }
+                });
+                const data = await response.json();
+                const address = data.address || {};
+                
+                // Get the most specific location name
+                return address.suburb || address.town || address.city || address.county || address.state_district || "Unknown";
+            } catch (error) {
+                console.log("Error getting location name:", error);
+                return "Unknown";
+            }
+        }
+
+        // ========== TIME FORMATTING ==========
+        function formatTime(timestamp) {
+            if (!timestamp) return 'Recently';
+            
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHrs = Math.floor(diffMins / 60);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins} min ago`;
+            if (diffHrs < 24) return `${diffHrs} hour${diffHrs > 1 ? 's' : ''} ago`;
+            
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+        }
+
+        // ========== FIXED DAILY RESET FUNCTIONALITY ==========
+        function getTodayString() {
+            const today = new Date();
+            // Use Sri Lanka timezone
+            const options = { timeZone: 'Asia/Colombo', year: 'numeric', month: '2-digit', day: '2-digit' };
+            const formatter = new Intl.DateTimeFormat('en-CA', options);
+            const parts = formatter.formatToParts(today);
+            const year = parts.find(p => p.type === 'year').value;
+            const month = parts.find(p => p.type === 'month').value;
+            const day = parts.find(p => p.type === 'day').value;
+            return `${year}-${month}-${day}`;
+        }
+
+        function displayTodayDate() {
+            const today = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('todayDate').innerText = today.toLocaleDateString('en-US', options);
+        }
+
+        async function checkAndResetDatabase() {
+            const todayStr = getTodayString();
+            
+            try {
+                // Get last reset date from Firebase
+                const snapshot = await metadataRef.child('lastResetDate').once('value');
+                const lastResetDate = snapshot.val();
+                
+                console.log('Last reset date:', lastResetDate, 'Today:', todayStr);
+                
+                // Only reset if:
+                // 1. There's no last reset date (first time)
+                // 2. The last reset date is from a previous day
+                // 3. AND we haven't reset today
+                if (!lastResetDate || lastResetDate !== todayStr) {
+                    
+                    // Check if we've already reset today by looking at existing stations
+                    const stationsSnapshot = await stationsRef.once('value');
+                    const existingStations = stationsSnapshot.val();
+                    
+                    // If there are stations and they have timestamps from today, don't reset
+                    if (existingStations) {
+                        const stations = Object.values(existingStations);
+                        const todayStart = new Date().setHours(0, 0, 0, 0);
+                        
+                        const hasTodayStations = stations.some(s => 
+                            s.timestamp && s.timestamp > todayStart
+                        );
+                        
+                        if (hasTodayStations && lastResetDate) {
+                            console.log('📅 Found today\'s stations - no reset needed');
+                            // Update the lastResetDate to today to prevent future resets
+                            await metadataRef.child('lastResetDate').set(todayStr);
+                            return;
+                        }
+                    }
+                    
+                    console.log('🔄 Performing daily reset...');
+                    
+                    // Remove all stations
+                    await stationsRef.remove();
+                    
+                    // Add default stations for the new day with current timestamps
+                    const defaultStations = [
+                        { 
+                            name: "IOC - Colombo 4", 
+                            brand: "IOC", 
+                            lat: 6.887, 
+                            lng: 79.861, 
+                            queue: 15, 
+                            fuels: ["92", "Auto Diesel"], 
+                            reportedBy: "System", 
+                            locationName: "Colombo 4", 
+                            district: "Colombo", 
+                            timestamp: Date.now() 
+                        },
+                        { 
+                            name: "Sinopec Nugegoda", 
+                            brand: "Sinopec", 
+                            lat: 6.872, 
+                            lng: 79.891, 
+                            queue: 72, 
+                            fuels: ["92", "95", "Auto Diesel"], 
+                            reportedBy: "System", 
+                            locationName: "Nugegoda", 
+                            district: "Colombo", 
+                            timestamp: Date.now() 
+                        },
+                        { 
+                            name: "Ceypetco Bambalapitiya", 
+                            brand: "Ceypetco", 
+                            lat: 6.885, 
+                            lng: 79.856, 
+                            queue: 33, 
+                            fuels: ["92", "95", "Auto Diesel"], 
+                            reportedBy: "System", 
+                            locationName: "Bambalapitiya", 
+                            district: "Colombo", 
+                            timestamp: Date.now() 
+                        }
+                    ];
+                    
+                    for (const station of defaultStations) {
+                        await stationsRef.push(station);
+                    }
+                    
+                    // Update last reset date
+                    await metadataRef.child('lastResetDate').set(todayStr);
+                    
+                    console.log('✅ Daily reset complete!');
+                } else {
+                    console.log('📅 Already reset today - no reset needed');
+                }
+            } catch (error) {
+                console.error('Error in reset check:', error);
+            }
+        }
+
+        function updateResetTimer() {
+            const now = new Date();
+            const midnight = new Date();
+            midnight.setHours(24, 0, 0, 0);
+            
+            const diffMs = midnight - now;
+            const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
+            const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+            
+            document.getElementById('timeUntilReset').innerHTML = `Resets in ${diffHrs}h ${diffMins}m`;
+        }
+
+        setInterval(updateResetTimer, 60000);
+
+
+        // ========== LOAD STATIONS ==========
+        function loadStations() {
+            stationsRef.on('value', (snapshot) => {
+                const data = snapshot.val();
+                if (data) {
+                    window.stations = Object.keys(data).map(key => ({
+                        id: key,
+                        ...data[key]
+                    }));
+                } else {
+                    window.stations = [];
+                }
+                document.getElementById('stationCount').innerText = window.stations.length;
+                renderStations();
+                renderNearby();
+            });
+        }
+
+        // ========== FORM FUNCTIONS ==========
+        function getSelectedFuels() {
+            return Array.from(document.querySelectorAll('.fuelCheck:checked')).map(cb => cb.value);
+        }
+
+        function clearInputFields() {
+            document.getElementById('userName').value = '';
+            document.getElementById('stationNameInput').value = '';
+            document.getElementById('fuelBrand').selectedIndex = 0;
+            
+            // Reset fuel checkboxes
+            document.querySelectorAll('.fuelCheck').forEach(cb => {
+                cb.checked = false;
+                cb.disabled = false;
+            });
+            
+            // Reset queue slider
+            document.getElementById('queueRange').disabled = false;
+            document.getElementById('queueRange').value = 30;
+            document.getElementById('queueValueLabel').innerText = '30%';
+            document.getElementById('queueValueLabel').style.color = '#e67e22';
+        }
+
+        // ========== LOCATION FUNCTIONS ==========
+        async function updateLocationDisplay(position) {
+            if (position) {
+                userLat = position.coords.latitude;
+                userLng = position.coords.longitude;
+                locationKnown = true;
+
+                const cityName = await getLocationName(userLat, userLng);
+                userCity = cityName;
+                userDistrict = getDistrictFromLocation(cityName);
+
+                document.getElementById('currentLocationText').innerHTML = `📍 ${cityName} (${userDistrict} District)`;
+            } else {
+                document.getElementById('currentLocationText').innerHTML = '📍 Location unavailable · using Unknown';
+                userCity = "Unknown";
+                userDistrict = "Unknown";
+            }
+            renderNearby();
+        }
+
+        function requestLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(updateLocationDisplay, (error) => {
+                    console.log("Geolocation error:", error);
+                    locationKnown = false;
+                    userCity = "Unknown";
+                    userDistrict = "Unknown";
+                    document.getElementById('currentLocationText').innerHTML = '📍 Location denied · using Unknown';
+                    renderNearby();
+                });
+            } else {
+                document.getElementById('currentLocationText').innerHTML = '📍 Geolocation not supported · using Unknown';
+                userCity = "Unknown";
+                userDistrict = "Unknown";
+            }
+        }
+
+        // ========== DISTANCE CALCULATION ==========
+        function getDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        // ========== RENDER STATIONS WITH FUZZY SEARCH AND RESET ==========
+        function renderStations() {
+            const filterVal = document.getElementById('queueFilterSelect').value;
+            const searchTerm = document.getElementById('searchLocation').value;
+            
+            // Reset last search term for new search
+            console.log("🔄 Rendering stations with search term:", searchTerm);
+            
+            // Normalize search term for fuzzy matching
+            const normalizedSearchTerm = normalizeText(searchTerm);
+            
+            let filtered = (window.stations || []).filter(s => {
+                // Determine if station has fuel
+                const hasFuel = !(s.fuels && s.fuels.includes('NO_FUEL'));
+                
+                // FUZZY SEARCH - Check multiple fields with normalization
+                let searchMatch = true;
+                if (normalizedSearchTerm) {
+                    // Create a combined text from all searchable fields
+                    const searchableText = [
+                        s.name || '',
+                        s.brand || '',
+                        s.locationName || '',
+                        s.district || ''
+                    ].join(' ').toLowerCase();
+                    
+                    // Check direct inclusion first
+                    if (searchableText.includes(normalizedSearchTerm)) {
+                        searchMatch = true;
+                    } else {
+                        // Try fuzzy matching on each field
+                        searchMatch = fuzzyMatch(normalizedSearchTerm, s.name || '') ||
+                                     fuzzyMatch(normalizedSearchTerm, s.brand || '') ||
+                                     fuzzyMatch(normalizedSearchTerm, s.locationName || '') ||
+                                     fuzzyMatch(normalizedSearchTerm, s.district || '');
+                    }
+                }
+                
+                // Queue filter with traffic levels and no fuel option
+                let queueMatch = true;
+                if (filterVal === 'less') queueMatch = hasFuel && s.queue <= 30;
+                else if (filterVal === 'medium') queueMatch = hasFuel && s.queue > 30 && s.queue <= 60;
+                else if (filterVal === 'long') queueMatch = hasFuel && s.queue > 60;
+                else if (filterVal === 'no_fuel') queueMatch = !hasFuel;
+                
+                return searchMatch && queueMatch;
+            });
+
+            // Sort results
+            filtered.sort((a, b) => {
+                // Put no fuel stations at the bottom
+                const aHasFuel = !(a.fuels && a.fuels.includes('NO_FUEL'));
+                const bHasFuel = !(b.fuels && b.fuels.includes('NO_FUEL'));
+                if (!aHasFuel && bHasFuel) return 1;
+                if (aHasFuel && !bHasFuel) return -1;
+                return a.queue - b.queue;
+            });
+
+            const container = document.getElementById('stationListContainer');
+            
+            // Clear previous results completely
+            container.innerHTML = '';
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div style="padding:30px; text-align:center; color:#5a7a9a;">⛽ No stations match your search</div>';
+                return;
+            }
+
+            filtered.forEach(s => {
+                const stationEl = document.createElement('div');
+                stationEl.className = 'station-item';
+                
+                const reportedByName = s.reportedBy || 'Anonymous';
+                const locationDisplay = s.locationName || 'Unknown';
+                const districtDisplay = s.district || getDistrictFromLocation(locationDisplay);
+                const timeDisplay = formatTime(s.timestamp);
+                const hasFuel = !(s.fuels && s.fuels.includes('NO_FUEL'));
+                const traffic = getTrafficLevel(s.queue, hasFuel);
+                
+                stationEl.innerHTML = `
+                <div class="station-info">
+                    <div class="station-header">
+                        <span class="station-name">${s.name}</span>
+                        <span class="brand-tag">${s.brand}</span>
+                        ${!hasFuel ? '<span class="no-fuel-tag"><i class="fas fa-exclamation-triangle"></i> NO FUEL</span>' : ''}
+                        ${hasFuel ? `<span class="traffic-indicator ${traffic.class}">${traffic.level}</span>` : ''}
+                    </div>
+                    
+                    <div class="fuel-badge">
+                        ${hasFuel ? (s.fuels || []).filter(f => f !== 'NO_FUEL').map(f => `<span>${f}</span>`).join('') : '<span class="no-fuel-message"><i class="fas fa-exclamation-circle"></i> No Fuel Available</span>'}
+                    </div>
+                    
+                    <div class="meta-info">
+                        <div class="location-info">
+                            <i class="fas fa-map-pin"></i>
+                            ${locationDisplay}
+                            <span class="district-badge ${districtDisplay === 'Not Detected' ? 'not-detected' : districtDisplay === 'Unknown' ? 'unknown' : ''}">${districtDisplay}</span>
+                        </div>
+                        
+                        <div class="time-info">
+                            <i class="fas fa-clock"></i>
+                            ${timeDisplay}
+                        </div>
+                        
+                        <div class="user-info">
+                            <i class="fas fa-user"></i>
+                            ${reportedByName}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="queue-progress">
+                    <div class="queue-label">
+                        <span><i class="fas fa-car"></i> ${hasFuel ? 'Queue Length' : 'Status'}</span>
+                        <span class="queue-value ${!hasFuel ? 'no-fuel' : ''}">${hasFuel ? s.queue + '%' : 'No Fuel'}</span>
+                    </div>
+                    ${hasFuel ? `
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width:${s.queue}%;"></div>
+                    </div>
+                    ` : `
+                    <div class="progress-bar">
+                        <div class="progress-fill no-fuel" style="width:100%;"></div>
+                    </div>
+                    `}
+                </div>
+                
+                <button class="action-btn" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}','_blank')">
+                    <i class="fas fa-location-arrow"></i> Navigate
+                </button>
+            `;
+                container.appendChild(stationEl);
+            });
+            
+            console.log(`✅ Found ${filtered.length} stations matching search`);
+        }
+
+        // ========== RENDER NEARBY ==========
+        function renderNearby() {
+            // If location is unknown, don't show nearby stations or show message
+            if (!locationKnown || userCity === "Unknown") {
+                document.getElementById('nearbyGrid').innerHTML = '<div style="text-align:center; padding:20px; color:#5a7a9a;">📍 Enable location to see nearby stations</div>';
+                return;
+            }
+
+            const lat = userLat;
+            const lng = userLng;
+
+            let withDist = (window.stations || []).map(s => ({
+                ...s,
+                distance: getDistance(lat, lng, s.lat, s.lng)
+            })).filter(s => s.distance <= 8)
+                .sort((a, b) => a.distance - b.distance)
+                .slice(0, 6);
+
+            const grid = document.getElementById('nearbyGrid');
+            if (withDist.length === 0) {
+                grid.innerHTML = '<div style="text-align:center; padding:20px; color:#5a7a9a;">⛽ No stations nearby</div>';
+                return;
+            }
+
+            grid.innerHTML = '';
+            withDist.forEach(s => {
+                const locationDisplay = s.locationName || 'Unknown';
+                const districtDisplay = s.district || getDistrictFromLocation(locationDisplay);
+                const timeDisplay = formatTime(s.timestamp);
+                const hasFuel = !(s.fuels && s.fuels.includes('NO_FUEL'));
+                const traffic = getTrafficLevel(s.queue, hasFuel);
+                
+                const card = document.createElement('div');
+                card.className = 'nearby-card';
+                card.innerHTML = `
+                <i class="fas fa-gas-pump"></i>
+                <div class="nearby-info">
+                    <div class="nearby-name">${s.name}</div>
+                    <div class="nearby-meta">
+                        ${s.brand} · ${s.distance.toFixed(1)} km · 
+                        ${hasFuel ? `<span class="${traffic.class}" style="padding:2px 6px; border-radius:20px;">${traffic.level}</span>` : 
+                                   '<span class="traffic-none" style="padding:2px 6px; border-radius:20px;">No Fuel</span>'}
+                    </div>
+                    <div style="font-size:0.65rem; color:#5a7a9a; margin-top:2px;">
+                        📍 ${locationDisplay} · ${timeDisplay}
+                    </div>
+                </div>
+                <button class="action-btn" style="padding:6px 12px;" onclick="window.open('https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}','_blank')">
+                    <i class="fas fa-route"></i>
+                </button>
+            `;
+                grid.appendChild(card);
+            });
+        }
+
+        // ========== INITIALIZATION ==========
+        window.addEventListener('load', async () => {
+            displayTodayDate();
+            await checkAndResetDatabase();
+            loadStations();
+            requestLocation();
+            updateResetTimer();
+        });
+
+        // ========== EVENT LISTENERS WITH DEBOUNCE ==========
+        let searchTimeout;
+        document.getElementById('searchLocation').addEventListener('input', function() {
+            // Clear previous timeout to prevent multiple rapid searches
+            clearTimeout(searchTimeout);
+            
+            // Debounce search to improve performance
+            searchTimeout = setTimeout(() => {
+                console.log("🔍 Search triggered with term:", this.value);
+                renderStations();
+            }, 300); // Wait 300ms after user stops typing
+        });
+        
+        document.getElementById('queueFilterSelect').addEventListener('change', function() {
+            console.log("🔄 Filter changed to:", this.value);
+            renderStations();
+        });
+
+        document.getElementById('refreshLocation').addEventListener('click', requestLocation);
+
+        document.getElementById('queueRange').addEventListener('input', function () {
+            document.getElementById('queueValueLabel').innerText = this.value + '%';
+        });
+
+        // ========== PUBLISH UPDATE ==========
+        document.getElementById('publishUpdateBtn').addEventListener('click', async function () {
+            const name = document.getElementById('userName').value.trim() || 'Anonymous';
+            const brand = document.getElementById('fuelBrand').value;
+            const stationInput = document.getElementById('stationNameInput').value.trim();
+            if (!stationInput) { alert('❗ Please enter station name'); return; }
+
+            const fuels = getSelectedFuels();
+            if (fuels.length === 0) { alert('❗ Please select at least one fuel type or mark "No Fuel Available"'); return; }
+
+            const hasFuel = !fuels.includes('NO_FUEL');
+            const queueVal = hasFuel ? document.getElementById('queueRange').value : 0;
+
+            const baseLat = locationKnown ? userLat : 6.887;
+            const baseLng = locationKnown ? userLng : 79.861;
+            
+            let locationName = userCity;
+            let district = userDistrict;
+            
+            if (!locationKnown || userCity === "Unknown") {
+                locationName = "Unknown";
+                district = "Unknown";
+            } else {
+                district = getDistrictFromLocation(locationName);
+            }
+
+            const traffic = getTrafficLevel(parseInt(queueVal), hasFuel);
+
+            const newStation = {
+                name: brand + ' ' + stationInput,
+                brand: brand,
+                lat: baseLat + (Math.random() * 0.02 - 0.01),
+                lng: baseLng + (Math.random() * 0.02 - 0.01),
+                queue: parseInt(queueVal),
+                fuels: fuels,
+                timestamp: Date.now(),
+                reportedBy: name,
+                locationName: locationName,
+                district: district
+            };
+
+            stationsRef.push(newStation);
+            clearInputFields();
+            alert(`✅ Update published from ${locationName} (${district} District)!\nStatus: ${hasFuel ? traffic.level : 'No Fuel Available'}`);
+        });
+    </script>
+</body>
+
+</html>
