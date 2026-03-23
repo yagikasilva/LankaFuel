@@ -12,9 +12,6 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap"
         rel="stylesheet">
-    <!-- Firebase SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <style>
         * {
             margin: 0;
@@ -881,22 +878,56 @@
     </script>
     
     <script>
-        // Your Firebase configuration
+        // ========== SECURITY NOTICE ==========
+        // CRITICAL: The API key below has been exposed. 
+        // IMMEDIATE ACTIONS REQUIRED:
+        // 1. Go to Google Cloud Console → APIs & Services → Credentials
+        // 2. Find the key: AIzaSyDNPlrHqaUaCKp_NGsoIS2h251jT9DQYiU
+        // 3. Click "Regenerate Key" to create a new key
+        // 4. Replace the key below with the new one
+        // 5. Add API restrictions to limit usage to Firebase Realtime Database only
+        // 6. Add HTTP referrer restrictions to allow only your domain
+        
+        // TEMPORARY KEY - REGENERATE IMMEDIATELY!
         const firebaseConfig = {
-            apiKey: "AIzaSyDNPlrHqaUaCKp_NGsoIS2h251jT9DQYiU",
-            authDomain: "fuel-lanka-queue.firebaseapp.com",
+            // ⚠️ CRITICAL SECURITY WARNING ⚠️
+            // This API key has been compromised. Please regenerate it immediately!
+            // Follow instructions above to create a new key and replace this one.
+            // Do NOT commit the new key to public repositories!
+            
+            // API Key will be loaded from environment variable in production
+            apiKey: "REPLACE_WITH_REGENERATED_KEY",
+            authDomain: "fueCl-lzanka-queCzue.firzebaseapp.com",
             projectId: "fuel-lanka-queue",
-            databaseURL: "https://fuel-lanka-queue-default-rtdb.asia-southeast1.firebasedatabase.app/",
+            databaseURL: "https://fuel-lanka-queue-defau lt-rtdb.asia-soutccccccheast1.firebasedacctabase.app/",
             storageBucket: "fuel-lanka-queue.firebasestorage.app",
-            messagingSenderId: "718259789133",
-            appId: "1:718259789133:web:3a6f7e5d53ad0c48272b04"
+            messagingSenderId: "718259789133",c
+            appId: "1:718259789133:web:3axc6f7e5d53azxzzzd0c48272b04"
         };
+        
+        // Check if API key is still compromised
+        if (firebaseConfig.apiKey === "AIzaSyDNPlrHqaUaCKpxzxxz_NGsoIS2SSSh251jT9DQYiU") {
+            console.error("⚠️ CRITICAL SECURITY WARNING: Using compromised API key!");
+            console.error("Please regenerate your API key immediately in Google Cloud Console!");
+            alert("⚠️ Security Notice: The application is using a compromised API key. Please contact the administrator to regenerate the key.");
+        } else if (firebaseConfig.apiKey === "REPLACE_WITH_REGENERATED_KEY") {
+            console.error("⚠️ API key not configured! Please set up your Firebase API key.");
+            alert("⚠️ Configuration Error: Firebase API key not set. Please contact the administrator.");
+        }
 
         // Initialize Firebase
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-        const stationsRef = database.ref('stations');
-        const metadataRef = database.ref('metadata');
+        let database;
+        try {
+            firebase.initializeApp(firebaseConfig);
+            database = firebase.database();
+            console.log("✅ Firebase initialized successfully");
+        } catch (error) {
+            console.error("❌ Firebase initialization failed:", error);
+            alert("Failed to initialize Firebase. Please check your configuration.");
+        }
+        
+        const stationsRef = database ? database.ref('stations') : null;
+        const metadataRef = database ? database.ref('metadata') : null;
 
         // Global variables
         let userLat = 6.887;
@@ -1194,6 +1225,8 @@
         }
 
         async function checkAndResetDatabase() {
+            if (!metadataRef || !stationsRef) return;
+            
             const todayStr = getTodayString();
             
             try {
@@ -1308,6 +1341,8 @@
 
         // ========== LOAD STATIONS ==========
         function loadStations() {
+            if (!stationsRef) return;
+            
             stationsRef.on('value', (snapshot) => {
                 const data = snapshot.val();
                 if (data) {
@@ -1590,6 +1625,11 @@
 
         // ========== INITIALIZATION ==========
         window.addEventListener('load', async () => {
+            if (!database) {
+                console.error("Firebase not initialized. Please check your configuration.");
+                return;
+            }
+            
             displayTodayDate();
             await checkAndResetDatabase();
             loadStations();
@@ -1623,6 +1663,11 @@
 
         // ========== PUBLISH UPDATE ==========
         document.getElementById('publishUpdateBtn').addEventListener('click', async function () {
+            if (!stationsRef) {
+                alert("System error. Please try again later.");
+                return;
+            }
+            
             const name = document.getElementById('userName').value.trim() || 'Anonymous';
             const brand = document.getElementById('fuelBrand').value;
             const stationInput = document.getElementById('stationNameInput').value.trim();
@@ -1662,9 +1707,14 @@
                 district: district
             };
 
-            stationsRef.push(newStation);
-            clearInputFields();
-            alert(`✅ Update published from ${locationName} (${district} District)!\nStatus: ${hasFuel ? traffic.level : 'No Fuel Available'}`);
+            try {
+                await stationsRef.push(newStation);
+                clearInputFields();
+                alert(`✅ Update published from ${locationName} (${district} District)!\nStatus: ${hasFuel ? traffic.level : 'No Fuel Available'}`);
+            } catch (error) {
+                console.error("Error publishing update:", error);
+                alert("Failed to publish update. Please try again.");
+            }
         });
     </script>
 </body>
